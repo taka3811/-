@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6fb">
+  <meta name="description" content="メールや電話番号をiPhone内で確認する迷惑メール・電話チェッカー">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="迷惑電話チェッカー">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>迷惑メール・電話チェッカー</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">盾</div>
+      <div><p class="eyebrow">あなたの毎日に、安心を。</p><h1>セキュリティチェック</h1></div>
+      <button class="icon-button" id="helpButton" aria-label="このアプリについて">?</button>
+    </header>
+
+    <main>
+      <section class="view active" id="view-mail" aria-labelledby="title-mail">
+        <div class="welcome-card">
+          <div class="welcome-icon">✉</div>
+          <div><span class="eyebrow">メールを開く前に</span><h2 id="title-mail">あやしいメールを確認</h2><p>本文を貼り付けて、気になる表現やURLをチェックします。</p></div>
+        </div>
+        <form id="mailForm" class="panel">
+          <label for="sender">送信元メールアドレス <span class="optional">任意</span></label>
+          <input id="sender" type="email" inputmode="email" autocomplete="off" placeholder="example@au.com">
+          <label for="mailBody">メール本文</label>
+          <textarea id="mailBody" rows="8" placeholder="メール本文をここに貼り付けてください"></textarea>
+          <p class="privacy-note"><span class="lock">●</span> 貼り付けた内容はこの端末内で検査します。</p>
+          <button class="primary-button" type="submit"><span>検査する</span><span aria-hidden="true">→</span></button>
+        </form>
+        <div id="mailResult" class="result-slot" aria-live="polite"></div>
+        <div class="info-card"><span class="info-icon">i</span><p>auメールは自動では読み込みません。メール本文をコピーして貼り付けてください。安全判定でも本物とは限りません。</p></div>
+      </section>
+
+      <section class="view" id="view-phone" aria-labelledby="title-phone">
+        <div class="welcome-card phone-welcome">
+          <div class="welcome-icon">☎</div>
+          <div><span class="eyebrow">知らない番号からの着信</span><h2 id="title-phone">電話番号を調べる</h2><p>番号を検索して、電話に出る前の判断材料に。</p></div>
+        </div>
+        <div class="panel">
+          <label for="phoneNumber">電話番号</label>
+          <input id="phoneNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="例：090-1234-5678">
+          <button class="primary-button" id="phoneSearch" type="button"><span>ウェブで番号を検索</span><span aria-hidden="true">↗</span></button>
+          <button class="secondary-button" id="blacklistAdd" type="button">迷惑電話として登録</button>
+          <p class="privacy-note"><span class="lock">●</span> 検索を選ぶと番号が検索サービスに送られます。</p>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">この端末だけに保存</span><h3>自分のブラックリスト</h3></div><span class="count-pill" id="blacklistCount">0件</span></div>
+        <div id="blacklistList" class="list-panel"></div>
+        <div class="warning-card"><strong>電話の着信制御には対応していません</strong><p>このWebアプリは着信中に番号を識別したり、電話を拒否したりできません。登録した番号はアプリ内のメモとして保存されます。</p></div>
+      </section>
+
+      <section class="view" id="view-history" aria-labelledby="title-history">
+        <div class="section-intro"><span class="eyebrow">端末内の記録</span><h2 id="title-history">履歴とレポート</h2><p>検査結果はこのiPhoneのブラウザに保存されます。</p></div>
+        <div class="report-card">
+          <div class="report-head"><div><span class="eyebrow">今月のセキュリティ</span><h3 id="reportMonth">今月のレポート</h3></div><div class="report-symbol">✦</div></div>
+          <div class="stats-grid"><div><strong id="monthTotal">0</strong><span>検査件数</span></div><div class="stat-danger"><strong id="monthHigh">0</strong><span>高リスク</span></div><div class="stat-caution"><strong id="monthMedium">0</strong><span>中リスク</span></div></div>
+        </div>
+        <div class="section-heading history-heading"><div><span class="eyebrow">最近の記録</span><h3>検査履歴</h3></div><button class="text-button" id="clearHistory">すべて削除</button></div>
+        <div id="historyList" class="list-panel"></div>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="title-settings">
+        <div class="section-intro"><span class="eyebrow">このアプリについて</span><h2 id="title-settings">設定とプライバシー</h2><p>できること・できないことを確認できます。</p></div>
+        <div class="setting-card"><div class="setting-row"><div class="setting-icon">⌂</div><div><strong>データの保存</strong><p>履歴とブラックリストはこの端末のブラウザ内に保存。サーバーには送りません。</p></div></div><div class="setting-row"><div class="setting-icon">✉</div><div><strong>auメール</strong><p>自動接続には非対応です。本文をコピーしてメール検査画面に貼り付けてください。</p></div></div><div class="setting-row"><div class="setting-icon">☎</div><div><strong>電話機能</strong><p>番号の手動検索とアプリ内リストのみです。電話帳・着信履歴へのアクセス、着信識別・自動拒否はできません。</p></div></div><div class="setting-row"><div class="setting-icon">⚑</div><div><strong>検査精度</strong><p>日本語の詐欺表現とURLの形を使う簡易判定です。送信元の実在性やサイトの安全性を照会しません。</p></div></div></div>
+        <button class="danger-button" id="resetData">この端末の保存データを消去</button>
+        <p class="version-label">迷惑メール・電話チェッカー · Web版</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="メインメニュー">
+      <button class="tab active" data-view="mail"><span class="tab-icon">✉</span><span>メール</span></button>
+      <button class="tab" data-view="phone"><span class="tab-icon">☎</span><span>電話検索</span></button>
+      <button class="tab" data-view="history"><span class="tab-icon">◷</span><span>履歴</span></button>
+      <button class="tab" data-view="settings"><span class="tab-icon">⚙</span><span>設定</span></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: SpamChecker
+options:
+  bundleIdPrefix: jp.local
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SpamChecker:
+    type: application
+    platform: iOS
+    sources:
+      - path: SpamChecker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.local.spamchecker
+        PRODUCT_NAME: 迷惑メール電話チェッカー
+        INFOPLIST_KEY_CFBundleDisplayName: 迷惑メールチェッカー
+        INFOPLIST_KEY_NSContactsUsageDescription: 迷惑電話の自動拒否から電話帳の登録番号を除外するために使います。電話帳情報は端末内で処理します。
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: SpamChecker/SpamChecker.entitlements
+        INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
+    dependencies:
+      - target: SpamCallDirectory
+        embed: true
+    entitlements:
+      path: SpamChecker/SpamChecker.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.jp.local.spamchecker
+  SpamCallDirectory:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SpamCallDirectory
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.local.spamchecker.call-directory
+        PRODUCT_NAME: SpamCallDirectory
+        INFOPLIST_KEY_CFBundleDisplayName: 迷惑電話チェッカー
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.CallKit.CallDirectory
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CallDirectoryHandler
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: SpamCallDirectory/SpamCallDirectory.entitlements
+    entitlements:
+      path: SpamCallDirectory/SpamCallDirectory.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.jp.local.spamchecker
